@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบทดสอบมินิเกม</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 900px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .score-display {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .score-item {
+            text-align: center;
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .score-item span:last-child {
+            display: block;
+            font-size: 32px;
+            margin-top: 5px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .upload-section {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .upload-box {
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 40px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .upload-box:hover {
+            border-color: #764ba2;
+            transform: scale(1.02);
+        }
+
+        .upload-box.dragover {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-color: white;
+        }
+
+        .upload-icon {
+            font-size: 60px;
+            margin-bottom: 15px;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .controls {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .difficulty-selector {
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .difficulty-selector label {
+            font-size: 18px;
+            color: #667eea;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .difficulty-selector select {
+            padding: 10px 20px;
+            border-radius: 10px;
+            border: 2px solid #667eea;
+            font-size: 16px;
+            cursor: pointer;
+            background: white;
+        }
+
+        .game-area {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .preview-image {
+            max-width: 200px;
+            max-height: 200px;
+            border-radius: 10px;
+            margin: 20px auto;
+            display: block;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .puzzle-container {
+            display: grid;
+            gap: 2px;
+            margin: 20px auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.1);
+            width: fit-content;
+        }
+
+        .puzzle-piece {
+            background-size: cover;
+            background-position: center;
+            cursor: move;
+            border: 2px solid white;
+            border-radius: 5px;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .puzzle-piece:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 10px rgba(102, 126, 234, 0.5);
+            z-index: 10;
+        }
+
+        .puzzle-piece.dragging {
+            opacity: 0.5;
+        }
+
+        .stats {
+            text-align: center;
+            margin: 20px 0;
+            font-size: 18px;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .success-message {
+            display: none;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            font-size: 24px;
+            margin: 20px 0;
+            animation: celebrate 0.5s ease;
+        }
+
+        .score-earned {
+            font-size: 32px;
+            margin-top: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        @keyframes celebrate {
+            0% { transform: scale(0.8); opacity: 0; }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .timer {
+            font-size: 24px;
+            color: #764ba2;
+            font-weight: bold;
+        }
+
+        .reset-scores-btn {
+            background: linear-gradient(135deg, #f5576c 0%, #f093fb 100%);
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧩 เกมจิ๊กซอว์ (Aom IT) 🧩</h1>
+        
+        <div class="score-display" id="scoreDisplay">
+            <div class="score-item">
+                <span>🏆 คะแนนรวม:</span>
+                <span id="totalScore">0</span>
+            </div>
+            <div class="score-item">
+                <span>⭐ เกมที่ชนะ:</span>
+                <span id="gamesWon">0</span>
+            </div>
+        </div>
+
+        <div class="upload-section">
+            <div class="upload-box" id="uploadBox">
+                <div class="upload-icon">📷</div>
+                <h2>คลิกหรือลากรูปภาพมาวางที่นี่</h2>
+                <p style="color: #666; margin-top: 10px;">รองรับไฟล์ JPG, PNG, GIF</p>
+            </div>
+            <input type="file" id="fileInput" accept="image/*">
+            <div style="margin-top: 20px;">
+                <p style="color: #667eea; font-weight: bold; margin-bottom: 10px;">หรือ</p>
+                <button class="btn" id="randomImageBtn">🎲 สุ่มรูปภาพ</button>
+            </div>
+        </div>
+
+        <div id="imagePreview"></div>
+
+        <div class="difficulty-selector" id="difficultySection" style="display: none;">
+            <label>เลือกความยาก:</label>
+            <select id="difficulty">
+                <option value="3">ง่าย (3x3) - 50 คะแนน</option>
+                <option value="4" selected>ปานกลาง (4x4) - 100 คะแนน</option>
+                <option value="5">ยาก (5x5) - 200 คะแนน</option>
+                <option value="6">ยากมาก (6x6) - 300 คะแนน</option>
+            </select>
+        </div>
+
+        <div class="controls">
+            <button class="btn" id="startBtn" style="display: none;">🎮 เริ่มเล่นจิ๊กซอว์</button>
+            <button class="btn" id="shuffleBtn" style="display: none;">🔀 สลับชิ้นส่วน</button>
+            <button class="btn" id="newGameBtn" style="display: none;">🔄 เกมใหม่</button>
+            <button class="btn reset-scores-btn" id="resetScoresBtn">🗑️ ล้างคะแนน</button>
+        </div>
+
+        <div class="stats" id="stats" style="display: none;">
+            <span class="timer" id="timer">เวลา: 00:00</span>
+            <span style="margin: 0 20px;">|</span>
+            <span>การเคลื่อนที่: <span id="moves">0</span></span>
+        </div>
+
+        <div class="success-message" id="successMessage">
+            <div>🎉 ยินดีด้วย! คุณต่อจิ๊กซอว์สำเร็จแล้ว! 🎉</div>
+            <div class="score-earned" id="scoreEarned"></div>
+        </div>
+
+        <div class="game-area" id="gameArea">
+            <div class="puzzle-container" id="puzzleContainer"></div>
+        </div>
+    </div>
+
+    <script>
+        // Random images from Unsplash
+        const randomImages = [
+            'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800',
+            'https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=800',
+            'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=800',
+            'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=800',
+            'https://images.unsplash.com/photo-1426604966848-d7adac402bff?w=800',
+            'https://images.unsplash.com/photo-1475924156734-496f6cac6ec1?w=800',
+            'https://images.unsplash.com/photo-1472214103451-9374bd1c798e?w=800',
+            'https://images.unsplash.com/photo-1439066615861-d1af74d74000?w=800',
+            'https://images.unsplash.com/photo-1433086966358-54859d0ed716?w=800',
+            'https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?w=800',
+            'https://images.unsplash.com/photo-1518495973542-4542c06a5843?w=800',
+            'https://images.unsplash.com/photo-1465146344425-f00d5f5c8f07?w=800',
+            'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800',
+            'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=800',
+            'https://images.unsplash.com/photo-1508193638397-1c4234db14d8?w=800'
+        ];
+
+        let uploadedImage = null;
+        let gridSize = 4;
+        let pieces = [];
+        let moves = 0;
+        let timerInterval = null;
+        let seconds = 0;
+        let gameStarted = false;
+        let totalScore = 0;
+        let gamesWon = 0;
+
+        const uploadBox = document.getElementById('uploadBox');
+        const fileInput = document.getElementById('fileInput');
+        const imagePreview = document.getElementById('imagePreview');
+        const difficultySection = document.getElementById('difficultySection');
+        const difficulty = document.getElementById('difficulty');
+        const startBtn = document.getElementById('startBtn');
+        const shuffleBtn = document.getElementById('shuffleBtn');
+        const newGameBtn = document.getElementById('newGameBtn');
+        const randomImageBtn = document.getElementById('randomImageBtn');
+        const resetScoresBtn = document.getElementById('resetScoresBtn');
+        const gameArea = document.getElementById('gameArea');
+        const puzzleContainer = document.getElementById('puzzleContainer');
+        const stats = document.getElementById('stats');
+        const timer = document.getElementById('timer');
+        const movesDisplay = document.getElementById('moves');
+        const successMessage = document.getElementById('successMessage');
+        const scoreEarned = document.getElementById('scoreEarned');
+        const totalScoreDisplay = document.getElementById('totalScore');
+        const gamesWonDisplay = document.getElementById('gamesWon');
+
+        // Load scores from localStorage
+        loadScores();
+
+        // Upload handlers
+        uploadBox.addEventListener('click', () => fileInput.click());
+        
+        uploadBox.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadBox.classList.add('dragover');
+        });
+
+        uploadBox.addEventListener('dragleave', () => {
+            uploadBox.classList.remove('dragover');
+        });
+
+        uploadBox.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadBox.classList.remove('dragover');
+            const file = e.dataTransfer.files[0];
+            handleFile(file);
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            handleFile(file);
+        });
+
+        randomImageBtn.addEventListener('click', () => {
+            const randomIndex = Math.floor(Math.random() * randomImages.length);
+            uploadedImage = randomImages[randomIndex];
+            showPreview(uploadedImage);
+            difficultySection.style.display = 'block';
+            startBtn.style.display = 'inline-block';
+        });
+
+        function handleFile(file) {
+            if (file && file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    uploadedImage = e.target.result;
+                    showPreview(uploadedImage);
+                    difficultySection.style.display = 'block';
+                    startBtn.style.display = 'inline-block';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function showPreview(imageSrc) {
+            imagePreview.innerHTML = `<img src="${imageSrc}" class="preview-image" alt="Preview">`;
+        }
+
+        difficulty.addEventListener('change', (e) => {
+            gridSize = parseInt(e.target.value);
+        });
+
+        startBtn.addEventListener('click', startGame);
+        shuffleBtn.addEventListener('click', shufflePieces);
+        newGameBtn.addEventListener('click', resetGame);
+        resetScoresBtn.addEventListener('click', resetAllScores);
+
+        function startGame() {
+            if (!uploadedImage) return;
+            
+            gameStarted = true;
+            startBtn.style.display = 'none';
+            shuffleBtn.style.display = 'inline-block';
+            newGameBtn.style.display = 'inline-block';
+            gameArea.style.display = 'block';
+            stats.style.display = 'block';
+            difficultySection.style.display = 'none';
+            successMessage.style.display = 'none';
+            
+            createPuzzle();
+            startTimer();
+        }
+
+        function createPuzzle() {
+            puzzleContainer.innerHTML = '';
+            pieces = [];
+            moves = 0;
+            movesDisplay.textContent = moves;
+            
+            const pieceSize = Math.min(500 / gridSize, 100);
+            puzzleContainer.style.gridTemplateColumns = `repeat(${gridSize}, ${pieceSize}px)`;
+            puzzleContainer.style.gridTemplateRows = `repeat(${gridSize}, ${pieceSize}px)`;
+
+            // Create pieces
+            for (let i = 0; i < gridSize * gridSize; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'puzzle-piece';
+                piece.style.width = `${pieceSize}px`;
+                piece.style.height = `${pieceSize}px`;
+                piece.draggable = true;
+                
+                const row = Math.floor(i / gridSize);
+                const col = i % gridSize;
+                
+                piece.style.backgroundImage = `url(${uploadedImage})`;
+                piece.style.backgroundSize = `${pieceSize * gridSize}px ${pieceSize * gridSize}px`;
+                piece.style.backgroundPosition = `-${col * pieceSize}px -${row * pieceSize}px`;
+                
+                piece.dataset.correctIndex = i;
+                piece.dataset.currentIndex = i;
+                
+                piece.addEventListener('dragstart', handleDragStart);
+                piece.addEventListener('dragover', handleDragOver);
+                piece.addEventListener('drop', handleDrop);
+                piece.addEventListener('dragend', handleDragEnd);
+                
+                pieces.push(piece);
+                puzzleContainer.appendChild(piece);
+            }
+            
+            shufflePieces();
+        }
+
+        let draggedPiece = null;
+
+        function handleDragStart(e) {
+            draggedPiece = this;
+            this.classList.add('dragging');
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            if (draggedPiece !== this) {
+                swapPieces(draggedPiece, this);
+                moves++;
+                movesDisplay.textContent = moves;
+                checkWin();
+            }
+        }
+
+        function handleDragEnd(e) {
+            this.classList.remove('dragging');
+        }
+
+        function swapPieces(piece1, piece2) {
+            const temp1 = piece1.dataset.currentIndex;
+            const temp2 = piece2.dataset.currentIndex;
+            
+            piece1.dataset.currentIndex = temp2;
+            piece2.dataset.currentIndex = temp1;
+            
+            const parent = piece1.parentNode;
+            const index1 = Array.from(parent.children).indexOf(piece1);
+            const index2 = Array.from(parent.children).indexOf(piece2);
+            
+            if (index1 < index2) {
+                parent.insertBefore(piece2, piece1);
+                parent.insertBefore(piece1, parent.children[index2]);
+            } else {
+                parent.insertBefore(piece1, piece2);
+                parent.insertBefore(piece2, parent.children[index1]);
+            }
+        }
+
+        function shufflePieces() {
+            for (let i = pieces.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                swapPieces(pieces[i], pieces[j]);
+            }
+        }
+
+        function checkWin() {
+            let isComplete = true;
+            const currentPieces = Array.from(puzzleContainer.children);
+            
+            currentPieces.forEach((piece, index) => {
+                if (parseInt(piece.dataset.correctIndex) !== index) {
+                    isComplete = false;
+                }
+            });
+            
+            if (isComplete) {
+                gameStarted = false;
+                stopTimer();
+                
+                // Calculate score
+                const baseScore = getBaseScore(gridSize);
+                const timeBonus = Math.max(0, 100 - seconds);
+                const movesPenalty = Math.max(0, moves - (gridSize * gridSize));
+                const earnedScore = Math.max(baseScore + timeBonus - movesPenalty, 10);
+                
+                // Update scores
+                totalScore += earnedScore;
+                gamesWon++;
+                saveScores();
+                updateScoreDisplay();
+                
+                // Show success message
+                scoreEarned.textContent = `+${earnedScore} คะแนน! 🎯`;
+                successMessage.style.display = 'block';
+                shuffleBtn.style.display = 'none';
+            }
+        }
+
+        function getBaseScore(size) {
+            const scores = {
+                3: 50,
+                4: 100,
+                5: 200,
+                6: 300
+            };
+            return scores[size] || 100;
+        }
+
+        function startTimer() {
+            seconds = 0;
+            updateTimer();
+            timerInterval = setInterval(() => {
+                seconds++;
+                updateTimer();
+            }, 1000);
+        }
+
+        function stopTimer() {
+            clearInterval(timerInterval);
+        }
+
+        function updateTimer() {
+            const mins = Math.floor(seconds / 60).toString().padStart(2, '0');
+            const secs = (seconds % 60).toString().padStart(2, '0');
+            timer.textContent = `เวลา: ${mins}:${secs}`;
+        }
+
+        function saveScores() {
+            localStorage.setItem('jigsawTotalScore', totalScore);
+            localStorage.setItem('jigsawGamesWon', gamesWon);
+        }
+
+        function loadScores() {
+            totalScore = parseInt(localStorage.getItem('jigsawTotalScore')) || 0;
+            gamesWon = parseInt(localStorage.getItem('jigsawGamesWon')) || 0;
+            updateScoreDisplay();
+        }
+
+        function updateScoreDisplay() {
+            totalScoreDisplay.textContent = totalScore;
+            gamesWonDisplay.textContent = gamesWon;
+        }
+
+        function resetAllScores() {
+            if (confirm('คุณต้องการล้างคะแนนทั้งหมดหรือไม่?')) {
+                totalScore = 0;
+                gamesWon = 0;
+                saveScores();
+                updateScoreDisplay();
+                alert('ล้างคะแนนเรียบร้อยแล้ว! ✨');
+            }
+        }
+
+        function resetGame() {
+            stopTimer();
+            gameStarted = false;
+            gameArea.style.display = 'none';
+            stats.style.display = 'none';
+            startBtn.style.display = 'inline-block';
+            shuffleBtn.style.display = 'none';
+            newGameBtn.style.display = 'none';
+            difficultySection.style.display = 'block';
+            successMessage.style.display = 'none';
+            uploadedImage = null;
+            imagePreview.innerHTML = '';
+            fileInput.value = '';
+        }
+    </script>
+</body>
+</html>
